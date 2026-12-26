@@ -1,0 +1,87 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+# The repository is `fancy-git-gitlab-py`; the distribution drops the suffix, like
+# every other Python package in the kit (publishing.md).
+name = "fancy-git-gitlab"
+version = "0.1.0"
+description = "GitLab adapter for fancy-git: one normalized contract for GitLab reviews, comparisons and checks. Standard library only, with an injectable HTTP transport."
+readme = "README.md"
+# Matches every other Python package in the kit.
+requires-python = ">=3.11"
+# PEP 639: an SPDX expression, and NO license classifier.
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Particle Academy" }]
+keywords = [
+    "git",
+    "gitlab",
+    "pull-request",
+    "code-review",
+    "agents",
+    "human-in-the-loop",
+    "headless",
+    "fancy",
+    "particle-academy",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Version Control :: Git",
+    "Typing :: Typed",
+]
+
+# fancy-git and nothing else. PyPI knows it as `fancy-git-core`; the import is
+# `fancy_git`. HTTP goes through the standard library, behind a transport the
+# caller can replace. A CI job proves the suite runs with only fancy-git-core and
+# pytest installed.
+dependencies = ["fancy-git-core>=0.1.0,<2.0"]
+
+[project.urls]
+Homepage = "https://github.com/Particle-Academy/fancy-git-gitlab-py"
+Issues = "https://github.com/Particle-Academy/fancy-git-gitlab-py/issues"
+Source = "https://github.com/Particle-Academy/fancy-git-gitlab-py"
+
+[dependency-groups]
+test = ["pytest>=8.0"]
+lint = ["ruff>=0.16"]
+typecheck = ["mypy>=1.11"]
+dev = [{ include-group = "test" }, { include-group = "lint" }, { include-group = "typecheck" }]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fancy_git_gitlab"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/tests", "/scripts", "/README.md", "/CHANGELOG.md", "/AGENTS.md", "/LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# importlib mode pairs with src-layout: the tests exercise the INSTALLED package.
+addopts = "--import-mode=importlib -ra"
+pythonpath = ["src", "tests"]
+filterwarnings = ["error"]
+
+[tool.ruff]
+line-length = 120
+src = ["src", "tests"]
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "N", "C4", "PT"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["PT011", "PT012", "PT018", "RUF001"]
+"tests/sabotage.py" = ["E501"]
+
+[tool.mypy]
+python_version = "3.11"
+packages = ["fancy_git_gitlab"]
+mypy_path = "src"
+strict = true
